@@ -160,7 +160,7 @@ function open(id){
   <a href="${esc(s.src)}" target="_blank" rel="noopener">Open source report ↗</a>
   <p style="color:var(--mute);font-size:12px;margin:10px 0 0">Position is at locality level. Figures are as reported by the agency or press.</p>`;
   document.getElementById("cx").onclick=()=>{c.style.display="none";sel=null;render();};
-  viewer.camera.flyTo({destination:Cesium.Cartesian3.fromDegrees(s.lon,s.lat-0.035,4200),orientation:{heading:0,pitch:Cesium.Math.toRadians(-38)},duration:1.6});
+  const ch=s.acres?Math.max(250,Math.log10(s.acres+1)*1400):250;viewer.camera.flyTo({destination:Cesium.Cartesian3.fromDegrees(s.lon,s.lat-0.03-ch/60000,3000+ch*2.2),orientation:{heading:0,pitch:Cesium.Math.toRadians(-38)},duration:1.6});
 }
 document.getElementById("list").onclick=e=>{const r=e.target.closest(".row");if(r)open(r.dataset.id);};
 new Cesium.ScreenSpaceEventHandler(viewer.scene.canvas).setInputAction(m=>{
