@@ -2,7 +2,7 @@
 
 **An open 3D atlas of public land, lakes and parks reclaimed from encroachment. MIT License.**
 
-EncroachmentMap places every official reclamation and demolition action on a 3D globe. Each site links to the agency release or news report it comes from. The first layer covers **HYDRAA** (Hyderabad Disaster Response and Asset Protection Agency), Telangana, India.
+EncroachmentMap places every official reclamation and demolition action on a 3D globe. Each site links to the agency release or news report it comes from. Layers so far: **HYDRAA** (Hyderabad), **DDA** (Delhi, incl. Yamuna floodplain), **Bengaluru** (GBA/BBMP, Bengaluru Urban district), **Gujarat** district administrations, **Uttar Pradesh** Anti-Land Mafia Task Force, and **Greater Chennai Corporation**. Each layer shows the agency's own reported total beside what is mapped.
 
 ## What is on the map
 - One column per site, sized by acres reclaimed and coloured by land type (lake, government land, park).
@@ -17,7 +17,7 @@ EncroachmentMap places every official reclamation and demolition action on a 3D 
 ## Roadmap
 - Complete the HYDRAA layer to the agency-reported 3,325 acres (July 2026).
 - Parcel-level boundaries from survey numbers.
-- Further agencies: other Indian cities' lake and land-protection drives, then agencies worldwide.
+- More Indian agencies, then agencies worldwide.
 
 ## Licence
 MIT License © 2026 Dr. Jaideep Rao M.
