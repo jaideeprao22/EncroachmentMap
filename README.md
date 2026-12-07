@@ -15,7 +15,7 @@ EncroachmentMap places every official reclamation and demolition action on a 3D 
 `data/sites.js` holds the dataset. Positions are at locality level (village or locality centre), not the exact parcel boundary.
 
 ## Roadmap
-- Complete the HYDRAA layer to the agency-reported 2,435 acres.
+- Complete the HYDRAA layer to the agency-reported 3,325 acres (July 2026).
 - Parcel-level boundaries from survey numbers.
 - Further agencies: other Indian cities' lake and land-protection drives, then agencies worldwide.
 

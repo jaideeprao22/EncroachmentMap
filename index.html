@@ -142,7 +142,7 @@ function render(){
   const ac=v.reduce((t,s)=>t+(s.acres||0),0),val=v.reduce((t,s)=>t+(s.value_cr||0),0);
   sSites.textContent=v.length;sAcres.textContent=fmt(Math.round(ac));sValue.textContent=fmt(val);sOff.textContent=fmt(A.official_total_acres);
   const all=S.reduce((t,s)=>t+(s.acres||0),0);
-  document.getElementById("gap").innerHTML=`Mapped ${fmt(Math.round(all))} of ${fmt(A.official_total_acres)} acres HYDRAA reports (<a href="${esc(A.official_total_source)}" style="color:#8fd0ff">source</a>). The rest is being added.`;
+  document.getElementById("gap").innerHTML=`Mapped ${fmt(Math.round(all))} of ${fmt(A.official_total_acres)} acres HYDRAA reports  at its two-year mark (<a href="${esc(A.official_total_source)}" style="color:#8fd0ff">source</a>). The rest is being added.`;
   document.getElementById("list").innerHTML=v.map(s=>`<div class="row${s.id===sel?" on":""}" data-id="${esc(s.id)}"><span class="d" style="background:${COL[s.type]}"></span><div><b>${esc(s.place)}</b><small>${esc(s.date||"date n/a")} · ${esc(s.type)}${s.status?" · ⚖":""}</small></div><span class="a">${s.acres?fmt(s.acres)+" ac":"—"}</span></div>`).join("")||`<p style="padding:14px;color:var(--mute)">No sites match these filters.</p>`;
 }
 [yr,q,sort].forEach(el=>el.addEventListener("input",render));
