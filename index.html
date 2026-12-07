@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EncroachmentMap — 3D atlas of reclaimed public land</title>
+<meta name="description" content="EncroachmentMap: an open 3D globe of public land, lakes and parks reclaimed from encroachment by official agencies, starting with HYDRAA in Hyderabad. Every site links to its source. MIT License.">
+<link href="https://cdn.jsdelivr.net/npm/cesium@1.120.0/Build/Cesium/Widgets/widgets.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0c1116;--panel:rgba(12,17,22,.92);--ink:#eef2f4;--mute:#93a1ab;--line:#24303a;--lake:#3fb6ff;--gov:#ffb020;--park:#4cd68a;--acc:#ff5a4e}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
+#globe{position:fixed;inset:0}
+.cesium-viewer-bottom{opacity:.55;transform:scale(.8);transform-origin:left bottom}
+header{position:fixed;top:12px;left:12px;right:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;pointer-events:none}
+header>*{pointer-events:auto}
+.brand{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 16px}
+.brand h1{font:700 22px/1.1 "Space Grotesk",sans-serif;margin:0}.brand p{margin:2px 0 0;color:var(--mute);font-size:13px}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 14px;min-width:110px}
+.stat b{display:block;font:700 22px "Space Grotesk",sans-serif}.stat span{color:var(--mute);font-size:12px}
+aside{position:fixed;top:120px;left:12px;bottom:12px;width:340px;background:var(--panel);border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;overflow:hidden}
+.ctrl{padding:12px 14px;border-bottom:1px solid var(--line);display:grid;gap:10px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:6px 12px;font:600 13px Inter;cursor:pointer;min-height:34px}
+.chip[aria-pressed=true]{background:var(--ink);color:#0c1116}
+.chip i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+input[type=search],select{width:100%;background:#131b22;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:9px 10px;font:16px Inter}
+label.small{font-size:12px;color:var(--mute)}
+input[type=range]{width:100%}
+#list{overflow:auto;flex:1}
+.row{padding:10px 14px;border-bottom:1px solid var(--line);cursor:pointer;display:grid;grid-template-columns:10px 1fr auto;gap:10px;align-items:center}
+.row:hover,.row.on{background:#16212a}.row .d{width:10px;height:10px;border-radius:50%}
+.row b{font-weight:600;font-size:14px}.row small{display:block;color:var(--mute);font-size:12px}.row .a{font:700 14px "Space Grotesk";white-space:nowrap}
+#card{position:fixed;right:12px;top:120px;width:360px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:none}
+#card h2{font:700 20px/1.15 "Space Grotesk";margin:0 0 6px}
+#card dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:10px 0;font-size:14px}#card dt{color:var(--mute)}
+#card .flag{background:#3a1715;border:1px solid var(--acc);color:#ffd2ce;border-radius:8px;padding:6px 10px;font-size:13px;margin:8px 0}
+#card a{color:#8fd0ff}.x{float:right;background:none;border:0;color:var(--mute);font-size:22px;cursor:pointer}
+.foot{padding:10px 14px;border-top:1px solid var(--line);font-size:12px;color:var(--mute);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:9px 14px;font:600 14px Inter;cursor:pointer;min-height:40px}
+.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+dialog{background:#111921;color:var(--ink);border:1px solid var(--line);border-radius:14px;max-width:520px;width:92vw}
+dialog p{color:var(--mute);font-size:14px}dialog textarea{width:100%;min-height:90px;background:#131b22;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px;font:15px Inter}
+#gap{font-size:12px;color:var(--mute)}
+@media(max-width:760px){aside{top:auto;height:44vh;width:auto;right:12px}#card{left:12px;right:12px;width:auto;top:auto;bottom:calc(44vh + 20px)}.stats{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="globe"></div>
+<header>
+  <div class="brand"><h1>EncroachmentMap</h1><p>3D atlas of public land reclaimed from encroachment · MIT License</p></div>
+  <div class="stats">
+    <div class="stat"><b id="sSites">–</b><span>sites mapped</span></div>
+    <div class="stat"><b id="sAcres">–</b><span>acres mapped</span></div>
+    <div class="stat"><b id="sValue">–</b><span>reported value (₹ cr)</span></div>
+    <div class="stat"><b id="sOff">–</b><span>agency total (acres)</span></div>
+  </div>
+</header>
+
+<aside>
+  <div class="ctrl">
+    <div class="chips" id="types"></div>
+    <input type="search" id="q" placeholder="Search place, survey no., district">
+    <div><label class="small" for="yr">Show actions up to: <b id="yrv">all</b></label>
+    <input type="range" id="yr" min="2024" max="2026" step="1" value="2026"></div>
+    <select id="sort" aria-label="Sort"><option value="acres">Largest first</option><option value="date">Newest first</option><option value="place">A–Z</option></select>
+    <div id="gap"></div>
+  </div>
+  <div id="list"></div>
+  <div class="foot">
+    <button class="btn" id="report">Report a site</button>
+    <a href="https://github.com/jaideeprao22/EncroachmentMap" style="color:#8fd0ff">Source & data</a>
+    <span>Positions are locality-level.</span>
+  </div>
+</aside>
+
+<div id="card" role="dialog" aria-live="polite"></div>
+
+<dialog id="dlg">
+  <form method="dialog" id="rf">
+    <h2 style="font:700 20px 'Space Grotesk';margin:0">Report a site</h2>
+    <p>Reports appear as <b>unverified</b> until checked against an official source. Describe the location and what you saw. Do not name individuals or companies.</p>
+    <label class="small">Locality / landmark</label><input type="search" id="rLoc" required>
+    <label class="small">Land type</label><select id="rType"><option>Lake</option><option>Government land</option><option>Park</option><option>Nala / drain</option><option>Road</option></select>
+    <label class="small">What you saw</label><textarea id="rTxt"></textarea>
+    <label class="small">Official source link, if any</label><input type="search" id="rSrc">
+    <div style="display:flex;gap:8px;margin-top:12px"><button class="btn" id="rGo" value="go">Continue to submit</button><button class="btn ghost" value="cancel">Cancel</button></div>
+  </form>
+</dialog>
+
+<script src="data/sites.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/cesium@1.120.0/Build/Cesium/Cesium.js"></script>
+<script>
+{
+const COL={"Lake":"#3fb6ff","Government land":"#ffb020","Park":"#4cd68a"};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=n=>n==null?"—":n.toLocaleString("en-IN",{maximumFractionDigits:2});
+const S=window.SITES, A=window.AGENCIES.HYDRAA;
+let types=new Set(Object.keys(COL)), sel=null;
+
+const viewer=new Cesium.Viewer("globe",{
+  baseLayer:new Cesium.ImageryLayer(new Cesium.UrlTemplateImageryProvider({
+    url:"https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+    credit:"Imagery © Esri, Maxar, Earthstar Geographics",maximumLevel:19})),
+  baseLayerPicker:false,geocoder:false,homeButton:false,sceneModePicker:false,navigationHelpButton:false,
+  animation:false,timeline:false,fullscreenButton:false,infoBox:false,selectionIndicator:false
+});
+viewer.scene.globe.enableLighting=false;
+viewer.scene.skyAtmosphere.show=true;
+
+const ents={};
+S.forEach(s=>{
+  const h=s.acres?Math.max(250,Math.log10(s.acres+1)*1400):250;
+  const r=s.acres?Math.max(120,Math.sqrt(s.acres)*22):110;
+  const c=Cesium.Color.fromCssColorString(COL[s.type]||"#ffffff");
+  ents[s.id]=viewer.entities.add({id:s.id,position:Cesium.Cartesian3.fromDegrees(s.lon,s.lat,h/2),
+    cylinder:{length:h,topRadius:r,bottomRadius:r,material:c.withAlpha(.78),outline:false},
+    label:{text:s.place.split(",")[0],font:"600 13px Inter",fillColor:Cesium.Color.WHITE,outlineColor:Cesium.Color.BLACK,outlineWidth:3,
+      style:Cesium.LabelStyle.FILL_AND_OUTLINE,pixelOffset:new Cesium.Cartesian2(0,-18),verticalOrigin:Cesium.VerticalOrigin.BOTTOM,
+      eyeOffset:new Cesium.Cartesian3(0,0,-h),distanceDisplayCondition:new Cesium.DistanceDisplayCondition(0,60000)}});
+});
+
+const yr=document.getElementById("yr"),q=document.getElementById("q"),sort=document.getElementById("sort");
+const typesEl=document.getElementById("types");
+typesEl.innerHTML=Object.keys(COL).map(t=>`<button class="chip" aria-pressed="true" data-t="${esc(t)}"><i style="background:${COL[t]}"></i>${esc(t)}</button>`).join("");
+typesEl.onclick=e=>{const b=e.target.closest(".chip");if(!b)return;const t=b.dataset.t;
+  types.has(t)?types.delete(t):types.add(t);b.setAttribute("aria-pressed",types.has(t));render();};
+
+function visible(){
+  const y=+yr.value,term=q.value.trim().toLowerCase();
+  return S.filter(s=>types.has(s.type)&&(!s.date||+s.date.slice(0,4)<=y)&&
+    (!term||[s.place,s.district,s.survey,s.action].join(" ").toLowerCase().includes(term)));
+}
+function render(){
+  document.getElementById("yrv").textContent=yr.value==2026?"all":yr.value;
+  const v=visible();const ids=new Set(v.map(s=>s.id));
+  S.forEach(s=>ents[s.id].show=ids.has(s.id));
+  const k=sort.value;
+  v.sort((a,b)=>k==="acres"?(b.acres||0)-(a.acres||0):k==="date"?(b.date||"").localeCompare(a.date||""):a.place.localeCompare(b.place));
+  const ac=v.reduce((t,s)=>t+(s.acres||0),0),val=v.reduce((t,s)=>t+(s.value_cr||0),0);
+  sSites.textContent=v.length;sAcres.textContent=fmt(Math.round(ac));sValue.textContent=fmt(val);sOff.textContent=fmt(A.official_total_acres);
+  const all=S.reduce((t,s)=>t+(s.acres||0),0);
+  document.getElementById("gap").innerHTML=`Mapped ${fmt(Math.round(all))} of ${fmt(A.official_total_acres)} acres HYDRAA reports (<a href="${esc(A.official_total_source)}" style="color:#8fd0ff">source</a>). The rest is being added.`;
+  document.getElementById("list").innerHTML=v.map(s=>`<div class="row${s.id===sel?" on":""}" data-id="${esc(s.id)}"><span class="d" style="background:${COL[s.type]}"></span><div><b>${esc(s.place)}</b><small>${esc(s.date||"date n/a")} · ${esc(s.type)}${s.status?" · ⚖":""}</small></div><span class="a">${s.acres?fmt(s.acres)+" ac":"—"}</span></div>`).join("")||`<p style="padding:14px;color:var(--mute)">No sites match these filters.</p>`;
+}
+[yr,q,sort].forEach(el=>el.addEventListener("input",render));
+
+function open(id){
+  const s=S.find(x=>x.id===id);if(!s)return;sel=id;render();
+  const c=document.getElementById("card");c.style.display="block";
+  c.innerHTML=`<button class="x" aria-label="Close" id="cx">×</button><h2>${esc(s.place)}</h2>
+  <span class="chip" style="cursor:default"><i style="background:${COL[s.type]}"></i>${esc(s.type)}</span>
+  ${s.status?`<div class="flag">⚖ ${esc(s.status)}</div>`:""}
+  <dl><dt>Agency</dt><dd>${esc(s.agency)}</dd><dt>Date</dt><dd>${esc(s.date||"Not stated in source")}</dd>
+  <dt>District</dt><dd>${esc(s.district)}</dd><dt>Area</dt><dd>${s.acres?fmt(s.acres)+" acres":"Not stated"}</dd>
+  <dt>Survey no.</dt><dd>${esc(s.survey||"—")}</dd><dt>Action</dt><dd>${esc(s.action)}</dd>
+  <dt>Reported value</dt><dd>${s.value_cr?"₹"+fmt(s.value_cr)+" crore":"—"}</dd><dt>Record</dt><dd>${esc(s.id)}</dd></dl>
+  <a href="${esc(s.src)}" target="_blank" rel="noopener">Open source report ↗</a>
+  <p style="color:var(--mute);font-size:12px;margin:10px 0 0">Position is at locality level. Figures are as reported by the agency or press.</p>`;
+  document.getElementById("cx").onclick=()=>{c.style.display="none";sel=null;render();};
+  viewer.camera.flyTo({destination:Cesium.Cartesian3.fromDegrees(s.lon,s.lat-0.035,4200),orientation:{heading:0,pitch:Cesium.Math.toRadians(-38)},duration:1.6});
+}
+document.getElementById("list").onclick=e=>{const r=e.target.closest(".row");if(r)open(r.dataset.id);};
+new Cesium.ScreenSpaceEventHandler(viewer.scene.canvas).setInputAction(m=>{
+  const p=viewer.scene.pick(m.position);if(p&&p.id&&p.id.id)open(p.id.id);
+},Cesium.ScreenSpaceEventType.LEFT_CLICK);
+
+const dlg=document.getElementById("dlg");
+document.getElementById("report").onclick=()=>dlg.showModal();
+document.getElementById("rf").addEventListener("submit",e=>{
+  if(e.submitter&&e.submitter.value!=="go")return;
+  const body=`**Locality:** ${rLoc.value}\n**Land type:** ${rType.value}\n**Observation:** ${rTxt.value}\n**Official source:** ${rSrc.value||"none"}\n\n_Status: unverified_`;
+  const url="https://github.com/jaideeprao22/EncroachmentMap/issues/new?labels=report-unverified&title="+encodeURIComponent("Site report: "+rLoc.value)+"&body="+encodeURIComponent(body);
+  window.open(url,"_blank","noopener");
+});
+
+viewer.camera.flyTo({destination:Cesium.Cartesian3.fromDegrees(78.39,17.18,52000),orientation:{heading:0,pitch:Cesium.Math.toRadians(-45)},duration:0});
+render();
+}
+</script>
+</body>
+</html>
